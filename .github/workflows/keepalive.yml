@@ -1,0 +1,34 @@
+name: notes-sync heartbeat
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+
+jobs:
+  heartbeat:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/5 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Wake service
+        run: curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 10 --max-time 35 https://notes-sync-260152.onrender.com/ > /dev/null
+
+  keep-active:
+    if: github.event_name == 'schedule' && github.event.schedule == '17 3 * * 0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record weekly activity
+        run: |
+          date -u +'%Y-%m-%dT%H:%M:%SZ' > heartbeat.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add heartbeat.txt
+          git diff --cached --quiet || git commit -m 'chore: refresh scheduled workflow activity'
+          git push
