@@ -17,7 +17,7 @@ jobs:
         run: curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 10 --max-time 35 https://notes-sync-260152.onrender.com/ > /dev/null
 
   keep-active:
-    if: github.event_name == 'schedule' && github.event.schedule == '17 3 * * 0'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 0')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
